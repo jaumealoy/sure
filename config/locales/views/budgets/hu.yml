@@ -52,12 +52,16 @@ hu:
         budgeted: Tervezett
     copy_previous_prompt:
       title: "Állítsd be a költségvetésed"
-      description: "Átmásolhatod a költségvetésed innen: %{source_name}, vagy kezdhetsz nulláról."
-      copy_button: "Másolás innen: %{source_name}"
+      description: "Bármelyik beállított hónap költségvetését átmásolhatod, vagy kezdhetsz nulláról."
+      copy_button: "Válassz hónapot a másoláshoz"
+      source_label: "Költségvetés másolása innen"
+      select_source: "Válassz hónapot"
+      submit: "Költségvetés másolása"
+      cancel: "Mégse"
       fresh_button: "Kezdés nulláról"
     copy_previous:
       success: "Költségvetés átmásolva innen: %{source_name}"
-      no_source: "Nem található korábbi költségvetés a másoláshoz"
+      no_source: "A kiválasztott költségvetés nem másolható"
       already_initialized: "Ez a költségvetés már be van állítva"
   budget_categories:
     confirm_button:

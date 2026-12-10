@@ -71,6 +71,8 @@ class Family < ApplicationRecord
   has_many :budget_categories, through: :budgets
 
   has_many :goals, dependent: :destroy
+  has_many :forecasts, dependent: :destroy
+  has_many :forecast_account_sets, dependent: :destroy
 
   # Net inflow into every depository account linked to any primary-currency
   # goal, over the given window. Transfers between linked accounts net to zero
@@ -643,6 +645,7 @@ class Family < ApplicationRecord
         duplicate_ids = duplicates.map(&:id)
         categories.where(parent_id: duplicate_ids).update_all(parent_id: keeper.id)
         Transaction.reassign_category!(transactions.where(category_id: duplicate_ids), keeper.id)
+        Forecast.where(category_id: duplicate_ids).update_all(category_id: keeper.id, updated_at: Time.current)
         BudgetCategory.where(category_id: duplicate_ids).update_all(category_id: keeper.id)
         categories.where(id: duplicate_ids).delete_all
       end

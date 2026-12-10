@@ -9,7 +9,7 @@ class BudgetsController < ApplicationController
   end
 
   def show
-    @source_budget = @budget.most_recent_initialized_budget unless @budget.initialized?
+    @copy_source_budgets = @budget.copy_source_budgets unless @budget.initialized?
     @editable = @budget.editable_by?(Current.user)
     @switch_options = budget_switch_options(@budget)
     @breadcrumbs = plan_breadcrumb_prefix + [ [ t("breadcrumbs.budgets"), nil ] ]
@@ -30,7 +30,11 @@ class BudgetsController < ApplicationController
       return
     end
 
-    source_budget = @budget.most_recent_initialized_budget
+    source_budget = if params.key?(:source_month_year)
+      find_copy_source_budget(params[:source_month_year])
+    else
+      @budget.most_recent_initialized_budget
+    end
 
     if source_budget
       @budget.copy_from!(source_budget)
@@ -61,6 +65,15 @@ class BudgetsController < ApplicationController
       start_date = Budget.param_to_date(params[:month_year], family: Current.family)
       @budget = resolve_budget(start_date)
       raise ActiveRecord::RecordNotFound unless @budget
+    end
+
+    def find_copy_source_budget(month_year)
+      date = Budget.param_to_date(month_year, family: Current.family)
+      start_date, end_date = Budget.period_for(date, family: Current.family)
+
+      @budget.copy_source_budgets.find_by(start_date: start_date, end_date: end_date)
+    rescue Date::Error, TypeError
+      nil
     end
 
     def redirect_to_current_month_budget

@@ -481,6 +481,11 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :forecasts, except: :show do
+    post :materialize, on: :member
+  end
+  resources :forecast_account_sets, only: %i[create destroy]
+
   resources :goals do
     member do
       patch :pause

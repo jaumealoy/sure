@@ -1,26 +1,64 @@
-<%# locals: (budget:, source_budget:) %>
+<%# locals: (budget:, source_budgets:) %>
 
-<div class="flex flex-col gap-4 items-center justify-center h-full">
+<div class="flex flex-col gap-4 items-center justify-center h-full" data-controller="expandable">
   <%= icon "copy", size: "lg" %>
 
   <div class="text-center">
     <p class="text-primary font-medium"><%= t("budgets.copy_previous_prompt.title") %></p>
-    <p class="text-secondary text-sm mt-1"><%= t("budgets.copy_previous_prompt.description", source_name: source_budget.name) %></p>
+    <p class="text-secondary text-sm mt-1"><%= t("budgets.copy_previous_prompt.description") %></p>
   </div>
 
   <div class="flex flex-col sm:flex-row items-center gap-2">
     <%= render DS::Button.new(
-      text: t("budgets.copy_previous_prompt.copy_button", source_name: source_budget.name),
-      href: copy_previous_budget_path(budget, **budget_owner_query),
-      method: :post,
-      icon: "copy"
+      text: t("budgets.copy_previous_prompt.copy_button"),
+      type: "button",
+      icon: "copy",
+      data: { action: "click->expandable#open" }
     ) %>
-
     <%= render DS::Link.new(
-      text: t("budgets.copy_previous_prompt.fresh_button"),
-      variant: "secondary",
-      icon: "plus",
-      href: edit_budget_path(budget, **budget_owner_query)
+     text: t("budgets.copy_previous_prompt.fresh_button"),
+     variant: "secondary",
+     icon: "plus",
+     href: edit_budget_path(budget, **budget_owner_query)
     ) %>
   </div>
+
+  <%= render DS::Dialog.new(
+        auto_open: false,
+        disable_frame: true,
+        width: "sm",
+        data: { expandable_target: "dialog" }
+      ) do |dialog| %>
+    <% dialog.with_header(title: t("budgets.copy_previous_prompt.title")) %>
+
+    <% dialog.with_body do %>
+      <%= styled_form_with(
+        url: copy_previous_budget_path(budget, **budget_owner_query),
+        method: :post,
+        class: "space-y-4"
+      ) do |form| %>
+        <%= form.collection_select :source_month_year,
+                                   source_budgets,
+                                   :to_param,
+                                   :name,
+                                   {
+                                     label: t("budgets.copy_previous_prompt.source_label"),
+                                     prompt: t("budgets.copy_previous_prompt.select_source")
+                                   } %>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <%= render DS::Button.new(
+            text: t("budgets.copy_previous_prompt.cancel"),
+            variant: "secondary",
+            type: "button",
+            data: { action: "DS--dialog#close" }
+          ) %>
+          <%= render DS::Button.new(
+            text: t("budgets.copy_previous_prompt.submit"),
+            type: "submit"
+          ) %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
 </div>

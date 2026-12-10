@@ -1,0 +1,34 @@
+<%= styled_form_with model: forecast, url: forecast.persisted? ? forecast_path(forecast) : forecasts_path, method: forecast.persisted? ? :patch : :post, class: "space-y-4" do |form| %>
+  <%= render "shared/form_errors", model: forecast if forecast.errors.any? %>
+  <div class="space-y-4">
+    <%= form.text_field :name, label: t("forecasts.form.name"), required: true %>
+    <%= form.select :account_id, @writable_accounts.map { |account| [account.name, account.id] }, { label: t("forecasts.form.account"), include_blank: true }, required: true %>
+    <%= form.select :kind, [[t("forecasts.form.income"), "income"], [t("forecasts.form.expense"), "expense"]], { label: t("forecasts.form.kind") } %>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <%= form.number_field :amount, label: t("forecasts.form.amount"), min: 0.01, step: "0.01", required: true %>
+      <%= form.select :currency, @currencies.map { |currency| [currency, currency] }, { label: t("forecasts.form.currency") } %>
+    </div>
+    <%= form.select :schedule, [[t("forecasts.form.one_time"), "one_time"], [t("forecasts.form.monthly"), "monthly"]], { label: t("forecasts.form.schedule") } %>
+    <%= form.date_field :occurs_on, label: t("forecasts.form.occurs_on") %>
+    <%= form.number_field :day_of_month, label: t("forecasts.form.day_of_month"), min: 1, max: 31 %>
+    <% spread_label_id = form.field_id(:spread_across_month, :label) %>
+    <% spread_description_id = form.field_id(:spread_across_month, :description) %>
+    <div class="flex items-center justify-between rounded-lg border border-secondary px-3 py-2">
+      <div>
+        <label id="<%= spread_label_id %>" for="<%= form.field_id(:spread_across_month) %>" class="text-primary text-sm font-medium"><%= t("forecasts.form.spread_across_month") %></label>
+        <p id="<%= spread_description_id %>" class="text-secondary text-xs"><%= t("forecasts.form.spread_description") %></p>
+      </div>
+      <%= form.toggle :spread_across_month, aria: { labelledby: spread_label_id, describedby: spread_description_id } %>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <%= form.date_field :starts_on, label: t("forecasts.form.starts_on") %>
+      <%= form.date_field :ends_on, label: t("forecasts.form.ends_on") %>
+    </div>
+    <%= form.select :category_id, [[t("forecasts.form.no_category"), ""], *@categories.map { |category| [category.name_with_parent, category.id] }], { label: t("forecasts.form.category") } %>
+    <%= form.select :tag_ids, @tags.map { |tag| [tag.name, tag.id] }, { label: t("forecasts.form.tags"), selected: forecast.tag_ids }, multiple: true %>
+    <div class="flex justify-end gap-2 pt-2">
+      <%= render DS::Link.new(text: t("forecasts.form.cancel"), href: forecasts_path, variant: :default, size: :sm) %>
+      <%= render DS::Button.new(text: t("forecasts.form.save"), type: :submit) %>
+    </div>
+  </div>
+<% end %>

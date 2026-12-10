@@ -97,11 +97,15 @@ pl:
       spent: Wydano %{amount}
     copy_previous:
       already_initialized: Ten budżet został już skonfigurowany
-      no_source: Nie znaleziono poprzedniego budżetu do skopiowania
+      no_source: Wybrany budżet jest niedostępny do skopiowania
       success: Skopiowano budżet z %{source_name}
     copy_previous_prompt:
-      copy_button: Kopiuj z %{source_name}
-      description: Możesz skopiować budżet z %{source_name} lub zacząć od zera.
+      copy_button: Wybierz miesiąc do skopiowania
+      description: Skopiuj budżet z dowolnego skonfigurowanego miesiąca lub zacznij od zera.
+      source_label: Skopiuj budżet z
+      select_source: Wybierz miesiąc
+      submit: Skopiuj budżet
+      cancel: Anuluj
       fresh_button: Zacznij od zera
       title: Skonfiguruj swój budżet
     edit:

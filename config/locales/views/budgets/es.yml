@@ -56,12 +56,16 @@ es:
         budgeted: Presupuestado
     copy_previous_prompt:
       title: Configura tu presupuesto
-      description: Puedes copiar tu presupuesto de %{source_name} o empezar de cero.
-      copy_button: Copiar de %{source_name}
+      description: Copia un presupuesto de cualquier mes configurado o empieza de cero.
+      copy_button: Elige un mes para copiar
+      source_label: Copiar presupuesto de
+      select_source: Selecciona un mes
+      submit: Copiar presupuesto
+      cancel: Cancelar
       fresh_button: Empezar de cero
     copy_previous:
       success: Presupuesto copiado de %{source_name}
-      no_source: No se ha encontrado ningún presupuesto anterior del que copiar
+      no_source: El presupuesto seleccionado no está disponible para copiar
       already_initialized: Este presupuesto ya se ha configurado
   budget_categories:
     allocation_progress:

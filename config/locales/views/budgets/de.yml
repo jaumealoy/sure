@@ -45,11 +45,15 @@ de:
       spent: "%{amount} ausgegeben"
     copy_previous:
       already_initialized: Dieses Budget ist bereits eingerichtet
-      no_source: Kein früheres Budget zum Übernehmen gefunden
+      no_source: Das ausgewählte Budget kann nicht übernommen werden
       success: Budget aus %{source_name} übernommen
     copy_previous_prompt:
-      copy_button: Aus %{source_name} übernehmen
-      description: Du kannst dein Budget aus %{source_name} übernehmen oder neu anfangen.
+      copy_button: Monat zum Kopieren auswählen
+      description: Übernimm ein Budget aus einem beliebigen eingerichteten Monat oder fang neu an.
+      source_label: Budget übernehmen aus
+      select_source: Monat auswählen
+      submit: Budget übernehmen
+      cancel: Abbrechen
       fresh_button: Neu anfangen
       title: Budget einrichten
     edit:

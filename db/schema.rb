@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_28_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_31_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1123,6 +1123,50 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_200000) do
     t.index ["status"], name: "index_fio_items_on_status"
   end
 
+  create_table "forecast_account_sets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.jsonb "account_ids", default: [], null: false
+    t.datetime "created_at", null: false
+    t.uuid "family_id", null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index ["family_id", "name"], name: "index_forecast_account_sets_on_family_id_and_name", unique: true
+    t.index ["family_id"], name: "index_forecast_account_sets_on_family_id"
+  end
+
+  create_table "forecast_materializations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.uuid "entry_id", null: false
+    t.uuid "forecast_id", null: false
+    t.date "occurrence_date", null: false
+    t.datetime "updated_at", null: false
+    t.index ["entry_id"], name: "index_forecast_materializations_on_entry_id"
+    t.index ["forecast_id", "occurrence_date"], name: "index_forecast_materializations_on_forecast_and_occurrence", unique: true
+    t.index ["forecast_id"], name: "index_forecast_materializations_on_forecast_id"
+  end
+
+  create_table "forecasts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "account_id", null: false
+    t.decimal "amount", precision: 19, scale: 4, null: false
+    t.uuid "category_id"
+    t.datetime "created_at", null: false
+    t.string "currency", null: false
+    t.integer "day_of_month"
+    t.date "ends_on"
+    t.uuid "family_id", null: false
+    t.string "kind", null: false
+    t.string "name", null: false
+    t.date "occurs_on"
+    t.string "schedule", null: false
+    t.boolean "spread_across_month", default: false, null: false
+    t.date "starts_on"
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_forecasts_on_account_id"
+    t.index ["category_id"], name: "index_forecasts_on_category_id"
+    t.index ["family_id", "account_id"], name: "index_forecasts_on_family_id_and_account_id"
+    t.index ["family_id", "schedule"], name: "index_forecasts_on_family_id_and_schedule"
+    t.index ["family_id"], name: "index_forecasts_on_family_id"
+  end
+
   create_table "goal_accounts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "account_id", null: false
     t.decimal "allocated_amount", precision: 19, scale: 4
@@ -1604,7 +1648,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_200000) do
     t.integer "term_months"
     t.datetime "updated_at", null: false
     t.jsonb "variable_rate_schedule", default: {}, null: false
-    t.check_constraint "day_count_convention::text = ANY (ARRAY['thirty_360'::character varying, 'actual_365'::character varying, 'actual_actual'::character varying]::text[])", name: "chk_loans_day_count_convention"
+    t.check_constraint "day_count_convention::text = ANY (ARRAY['thirty_360'::character varying::text, 'actual_365'::character varying::text, 'actual_actual'::character varying::text])", name: "chk_loans_day_count_convention"
     t.check_constraint "down_payment IS NULL OR down_payment >= 0::numeric", name: "chk_loans_down_payment_non_negative"
     t.check_constraint "insurance_rate IS NULL OR insurance_rate >= 0::numeric", name: "chk_loans_insurance_rate_non_negative"
     t.check_constraint "insurance_rate_type IS NULL OR (insurance_rate_type::text = ANY (ARRAY['level_term'::character varying::text, 'decreasing_life'::character varying::text]))", name: "chk_loans_insurance_rate_type"
@@ -1972,7 +2016,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_200000) do
     t.datetime "updated_at", null: false
     t.integer "year_built"
     t.index ["avm_last_synced_on"], name: "index_properties_on_avm_provider_sync", order: "NULLS FIRST", where: "(avm_provider IS NOT NULL)"
-    t.check_constraint "avm_provider IS NULL OR (avm_provider::text = ANY (ARRAY['rentcast'::character varying, 'realie'::character varying, 'chimnie'::character varying]::text[]))", name: "properties_avm_provider_check"
+    t.check_constraint "avm_provider IS NULL OR (avm_provider::text = ANY (ARRAY['rentcast'::character varying::text, 'realie'::character varying::text, 'chimnie'::character varying::text]))", name: "properties_avm_provider_check"
   end
 
   create_table "provider_request_counts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3040,6 +3084,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_200000) do
   add_foreign_key "financekit_transactions", "financekit_accounts", on_delete: :nullify
   add_foreign_key "fio_accounts", "fio_items"
   add_foreign_key "fio_items", "families"
+  add_foreign_key "forecast_account_sets", "families"
+  add_foreign_key "forecast_materializations", "entries"
+  add_foreign_key "forecast_materializations", "forecasts"
+  add_foreign_key "forecasts", "accounts"
+  add_foreign_key "forecasts", "categories"
+  add_foreign_key "forecasts", "families"
   add_foreign_key "goal_accounts", "accounts", on_delete: :restrict
   add_foreign_key "goal_accounts", "goals", on_delete: :cascade
   add_foreign_key "goal_pledges", "accounts", on_delete: :restrict

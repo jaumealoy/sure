@@ -140,7 +140,7 @@ class FamilyTest < ActiveSupport::TestCase
     )
 
     # Create transactions pointing to both categories
-    account = family.accounts.first
+    account = family.accounts.manual.first
     txn1 = Transaction.create!(category: english_category)
     Entry.create!(
       account: account,
@@ -162,6 +162,16 @@ class FamilyTest < ActiveSupport::TestCase
     )
 
     txn2_entry_updated_at = txn2.entry.updated_at
+    forecast = family.forecasts.create!(
+      account: account,
+      category: french_category,
+      name: "Contribution forecast",
+      amount: 100,
+      currency: "USD",
+      kind: "expense",
+      schedule: "monthly",
+      day_of_month: 1
+    )
 
     # Should merge both categories into one, keeping the oldest
     assert_difference "Category.count", -1 do
@@ -172,6 +182,7 @@ class FamilyTest < ActiveSupport::TestCase
       # Both transactions should now point to the keeper
       assert_equal english_category.id, txn1.reload.category_id
       assert_equal english_category.id, txn2.reload.category_id
+      assert_equal english_category.id, forecast.reload.category_id
 
       # Reassignment must touch entries so entry-keyed caches bust
       # (only txn2 is reassigned — txn1 already points at the keeper)
@@ -221,12 +232,24 @@ class FamilyTest < ActiveSupport::TestCase
       name: "Second account txn"
     )
 
+    forecast = family.forecasts.create!(
+      account: accounts(:depository),
+      category: french_category,
+      name: "Contribution forecast",
+      amount: 100,
+      currency: "USD",
+      kind: "expense",
+      schedule: "monthly",
+      day_of_month: 1
+    )
+
     result = family.investment_contributions_category
 
     assert_equal english_category.id, result.id
     assert_equal english_category.id, txn1.reload.category_id
     assert_equal english_category.id, txn2.reload.category_id,
       "transaction on the second account must also be reassigned to the keeper"
+    assert_equal english_category.id, forecast.reload.category_id
   end
 
   test "moniker helpers return expected singular and plural labels" do

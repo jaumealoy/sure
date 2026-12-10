@@ -56,12 +56,16 @@ uk:
         budgeted: "Запланований"
     copy_previous_prompt:
       title: "Налаштуйте свій бюджет"
-      description: "Ви можете скопіювати свій бюджет з %{source_name} або почати з нуля."
-      copy_button: "Копіювати з %{source_name}"
+      description: "Скопіюйте бюджет із будь-якого налаштованого місяця або почніть з нуля."
+      copy_button: "Виберіть місяць для копіювання"
+      source_label: "Скопіювати бюджет з"
+      select_source: "Виберіть місяць"
+      submit: "Скопіювати бюджет"
+      cancel: "Скасувати"
       fresh_button: "Почати з нуля"
     copy_previous:
       success: "Бюджет скопійовано з %{source_name}"
-      no_source: "Не знайдено попереднього бюджету для копіювання"
+      no_source: "Вибраний бюджет недоступний для копіювання"
       already_initialized: "Цей бюджет уже налаштовано"
     switcher:
       aria_label: Перемкнути бюджет

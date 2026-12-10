@@ -67,12 +67,16 @@ en:
         budgeted: Budgeted
     copy_previous_prompt:
       title: "Set up your budget"
-      description: "You can copy your budget from %{source_name} or start fresh."
-      copy_button: "Copy from %{source_name}"
+      description: "Copy a budget from any initialized month, or start fresh."
+      copy_button: "Choose a month to copy"
+      source_label: "Copy budget from"
+      select_source: "Select a month"
+      submit: "Copy budget"
+      cancel: "Cancel"
       fresh_button: "Start fresh"
     copy_previous:
       success: "Budget copied from %{source_name}"
-      no_source: "No previous budget found to copy from"
+      no_source: "The selected budget is not available to copy"
       already_initialized: "This budget has already been set up"
   budget_categories:
     bills_reserved: "%{amount} reserved by bills"

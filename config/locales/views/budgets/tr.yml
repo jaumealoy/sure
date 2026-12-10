@@ -86,12 +86,15 @@ tr:
       spent: "%{amount} harcandı"
     copy_previous:
       already_initialized: Bu bütçe zaten kuruldu
-      no_source: Kopyalanacak önceki bütçe bulunamadı
+      no_source: Seçilen bütçe kopyalanmak için kullanılamıyor
       success: Bütçe %{source_name} kaynağından kopyalandı
     copy_previous_prompt:
-      copy_button: "%{source_name} kaynağından kopyala"
-      description: Bütçenizi %{source_name} kaynağından kopyalayabilir veya sıfırdan
-        başlayabilirsiniz.
+      copy_button: Kopyalamak için bir ay seçin
+      description: Herhangi bir yapılandırılmış aydaki bütçeyi kopyalayabilir veya sıfırdan başlayabilirsiniz.
+      source_label: Bütçeyi şuradan kopyala
+      select_source: Bir ay seçin
+      submit: Bütçeyi kopyala
+      cancel: İptal
       fresh_button: Sıfırdan başla
       title: Bütçenizi kurun
     edit:

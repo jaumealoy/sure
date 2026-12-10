@@ -30,9 +30,9 @@ export default class extends Controller {
   // y-axis domain tuning. Both are relative to the data, so the scale is
   // resolution-independent: a chart looks the same on a phone and a 4K
   // display — only pixel density changes.
-  _yAxisPadding = 0.12;      // breathing room above and below the series
-  _yAxisMinRelSpan = 0.015;  // smallest movement allowed to fill the chart,
-                             // as a fraction of the average balance  
+  _yAxisPadding = 0.12; // breathing room above and below the series
+  _yAxisMinRelSpan = 0.015; // smallest movement allowed to fill the chart,
+  // as a fraction of the average balance
 
   connect() {
     this._install();
@@ -133,7 +133,9 @@ export default class extends Controller {
 
     if (this.useLabelsValue) {
       this._drawXAxisLabels();
-      this._drawGradientBelowTrendline();
+      if (!this._hasForecastSplit) {
+        this._drawGradientBelowTrendline();
+      }
     }
 
     if (this.useTooltipValue) {
@@ -146,6 +148,11 @@ export default class extends Controller {
   }
 
   _drawTrendline() {
+    if (this._hasForecastSplit) {
+      this._drawForecastSplitTrendline();
+      return;
+    }
+
     this._installTrendlineSplit();
 
     this._d3Group
@@ -162,6 +169,31 @@ export default class extends Controller {
       // "no change", consistent across light and dark (#2137).
       .attr("stroke-width", this._isFlatSeries ? 1 : this.strokeWidthValue)
       .attr("stroke-opacity", this._isFlatSeries ? 0.4 : 1);
+  }
+
+  _drawForecastSplitTrendline() {
+    if (this._actualDataPoints.length > 1) {
+      this._d3Group
+        .append("path")
+        .datum(this._actualDataPoints)
+        .attr("fill", "none")
+        .attr("stroke", this._trendColor)
+        .attr("d", this._d3Line)
+        .attr("stroke-linejoin", "round")
+        .attr("stroke-linecap", "round")
+        .attr("stroke-width", this.strokeWidthValue);
+    }
+
+    this._d3Group
+      .append("path")
+      .datum(this._forecastDataPoints)
+      .attr("fill", "none")
+      .attr("stroke", "var(--color-gray-400)")
+      .attr("stroke-dasharray", "6, 6")
+      .attr("d", this._d3Line)
+      .attr("stroke-linejoin", "round")
+      .attr("stroke-linecap", "round")
+      .attr("stroke-width", this.strokeWidthValue);
   }
 
   get _isFlatSeries() {
@@ -485,7 +517,9 @@ export default class extends Controller {
 
     const xPercent = this._d3XScale(datum.date) / this._d3ContainerWidth;
 
-    this._setTrendlineSplitAt(xPercent);
+    if (!this._hasForecastSplit) {
+      this._setTrendlineSplitAt(xPercent);
+    }
 
     // Reset
     this._d3Group.selectAll(".data-point-circle").remove();
@@ -538,7 +572,9 @@ export default class extends Controller {
     this._d3Group.selectAll(".guideline").remove();
     this._d3Group.selectAll(".data-point-circle").remove();
     this._d3Tooltip?.style("opacity", 0);
-    this._setTrendlineSplitAt(1);
+    if (!this._hasForecastSplit) {
+      this._setTrendlineSplitAt(1);
+    }
   }
 
   _tooltipTemplate(datum) {
@@ -664,6 +700,36 @@ export default class extends Controller {
 
   get _trendColor() {
     return this.dataValue.trend.color;
+  }
+
+  get _forecastStartDate() {
+    return this.dataValue.forecast_start_date
+      ? parseLocalDate(this.dataValue.forecast_start_date)
+      : null;
+  }
+
+  get _hasForecastSplit() {
+    return this._forecastDataPoints.length > 1;
+  }
+
+  get _actualDataPoints() {
+    if (!this._forecastStartDate) {
+      return this._normalDataPoints;
+    }
+
+    return this._normalDataPoints.filter(
+      (point) => point.date <= this._forecastStartDate,
+    );
+  }
+
+  get _forecastDataPoints() {
+    if (!this._forecastStartDate) {
+      return [];
+    }
+
+    return this._normalDataPoints.filter(
+      (point) => point.date >= this._forecastStartDate,
+    );
   }
 
   get _d3Line() {

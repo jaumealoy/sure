@@ -10,10 +10,14 @@ pt-BR:
         budgeted: Orçamento
     copy_previous_prompt:
       title: "Defina seu orçamento"
-      description: "Você pode copiar seu orçamento de %{source_name} ou começar do zero."
-      copy_button: "Copiar de %{source_name}"
+      description: "Copie um orçamento de qualquer mês configurado ou comece do zero."
+      copy_button: "Escolha um mês para copiar"
+      source_label: "Copiar orçamento de"
+      select_source: "Selecione um mês"
+      submit: "Copiar orçamento"
+      cancel: "Cancelar"
       fresh_button: "Comece do zero"
     copy_previous:
       success: "Orçamento copiado de %{source_name}"
-      no_source: "Não foi encontrado nenhum orçamento anterior para servir de base."
+      no_source: "O orçamento selecionado não está disponível para cópia"
       already_initialized: "Este orçamento já foi definido."

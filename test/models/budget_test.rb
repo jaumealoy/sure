@@ -414,6 +414,17 @@ class BudgetTest < ActiveSupport::TestCase
     assert_nil budget.most_recent_initialized_budget
   end
 
+  test "copy_source_budgets includes initialized budgets from any month" do
+    family = families(:dylan_family)
+    target_budget = Budget.find_or_bootstrap(family, start_date: 2.months.ago, user: users(:family_admin))
+    earlier_budget = Budget.find_or_bootstrap(family, start_date: 4.months.ago, user: users(:family_admin))
+    later_budget = Budget.find_or_bootstrap(family, start_date: Date.current, user: users(:family_admin))
+    earlier_budget.update!(budgeted_spending: 100)
+    later_budget.update!(budgeted_spending: 200)
+
+    assert_equal [ later_budget, earlier_budget ], target_budget.copy_source_budgets.to_a
+  end
+
   test "copy_from copies budgeted_spending expected_income and matching category budgets" do
     family = families(:dylan_family)
 
@@ -434,6 +445,23 @@ class BudgetTest < ActiveSupport::TestCase
 
     target_bc = target_budget.budget_categories.find_by(category: categories(:food_and_drink))
     assert_equal 500, target_bc.budgeted_spending
+  end
+
+  test "copy_from accepts an initialized source month after the target" do
+    family = families(:dylan_family)
+    target_budget = Budget.find_or_bootstrap(family, start_date: 2.months.ago)
+    source_budget = Budget.find_or_bootstrap(family, start_date: Date.current)
+    source_budget.update!(budgeted_spending: 4200, expected_income: 6100)
+    source_bc = source_budget.budget_categories.find_by!(category: categories(:food_and_drink))
+    source_bc.update!(budgeted_spending: 650, rollover_enabled: true)
+
+    target_budget.copy_from!(source_budget)
+
+    assert_equal 4200, target_budget.reload.budgeted_spending
+    assert_equal 6100, target_budget.expected_income
+    target_bc = target_budget.budget_categories.find_by!(category: categories(:food_and_drink))
+    assert_equal 650, target_bc.budgeted_spending
+    assert target_bc.rollover_enabled?
   end
 
   test "copy_from copies the rollover toggle but not the rolled over amount" do

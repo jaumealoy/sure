@@ -1,5 +1,6 @@
 class Category < ApplicationRecord
   has_many :transactions, dependent: :nullify, class_name: "Transaction"
+  has_many :forecasts, dependent: :nullify
   has_many :import_mappings, as: :mappable, dependent: :destroy, class_name: "Import::Mapping"
 
   belongs_to :family
@@ -354,6 +355,8 @@ class Category < ApplicationRecord
   def replace_and_destroy!(replacement)
     transaction do
       Transaction.reassign_category!(transactions, replacement&.id)
+      forecasts.update_all(category_id: replacement&.id, updated_at: Time.current)
+      association(:forecasts).reset
       destroy!
     end
   end

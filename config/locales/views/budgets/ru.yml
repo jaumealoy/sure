@@ -87,12 +87,15 @@ ru:
       spent: "%{amount} потрачено"
     copy_previous:
       already_initialized: Этот бюджет уже настроен
-      no_source: Не найдено предыдущего бюджета для копирования
+      no_source: Выбранный бюджет недоступен для копирования
       success: Бюджет скопирован из %{source_name}
     copy_previous_prompt:
-      copy_button: Скопировать из %{source_name}
-      description: Вы можете скопировать ваш бюджет из %{source_name} или начать с
-        нуля.
+      copy_button: Выберите месяц для копирования
+      description: Скопируйте бюджет из любого настроенного месяца или начните с нуля.
+      source_label: Копировать бюджет из
+      select_source: Выберите месяц
+      submit: Скопировать бюджет
+      cancel: Отмена
       fresh_button: Начать с нуля
       title: Настройте ваш бюджет
     edit:

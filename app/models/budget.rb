@@ -294,10 +294,20 @@ class Budget < ApplicationRecord
       .first
   end
 
+  def copy_source_budgets
+    family.budgets
+      .includes(:family)
+      .where(user_id: user_id)
+      .where.not(id: id)
+      .where.not(budgeted_spending: nil)
+      .order(start_date: :desc)
+  end
+
   def copy_from!(source_budget)
     raise ArgumentError, "source budget must belong to the same family" unless source_budget.family_id == family_id
     raise ArgumentError, "source budget must belong to the same user" unless source_budget.user_id == user_id
-    raise ArgumentError, "source budget must precede target budget" unless source_budget.start_date < start_date
+    raise ArgumentError, "source budget must be initialized" unless source_budget.initialized?
+    raise ArgumentError, "source budget must differ from target budget" if source_budget.id == id
 
     Budget.transaction do
       update!(

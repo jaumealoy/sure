@@ -1,0 +1,18 @@
+---
+en:
+  activerecord:
+    errors:
+      messages:
+        after_end_date: must be on or before the end date
+        before_start_date: must be on or after the start date
+        different_family: must belong to the same family
+        manual_only: must be a visible manual account
+        not_accessible: must be accessible to this user
+        not_writable: must be writable by this user
+        not_materializable: is not due or has already been added
+        account_ids_inaccessible: must contain only accessible manual accounts
+        account_ids_invalid: contains an invalid account identifier
+        account_ids_required: must include at least one account
+        different_account: must be an entry for the forecast account
+        inaccessible: must belong to this family
+        unsupported_currency: must be a supported ISO 4217 currency code

@@ -1,0 +1,18 @@
+---
+es:
+  activerecord:
+    errors:
+      messages:
+        after_end_date: debe ser anterior o igual a la fecha de finalización
+        before_start_date: debe ser igual o posterior a la fecha de inicio
+        different_family: debe pertenecer a la misma familia
+        manual_only: debe ser una cuenta manual visible
+        not_accessible: debe ser accesible para este usuario
+        not_writable: debe permitir escritura a este usuario
+        not_materializable: no vence o ya se ha añadido
+        account_ids_inaccessible: solo puede contener cuentas manuales accesibles
+        account_ids_invalid: contiene un identificador de cuenta no válido
+        account_ids_required: debe incluir al menos una cuenta
+        different_account: debe ser una entrada de la cuenta de la previsión
+        inaccessible: debe pertenecer a esta familia
+        unsupported_currency: debe ser un código de moneda ISO 4217 compatible

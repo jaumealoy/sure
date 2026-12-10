@@ -119,6 +119,18 @@ module ApplicationHelper
     )
   end
 
+  def forecasts_nav_item
+    preview_gated_nav_item(
+      {
+        name: t("layouts.application.nav.forecasts"),
+        path: forecasts_path,
+        icon: "activity",
+        icon_custom: false,
+        active: page_active?(forecasts_path)
+      }
+    )
+  end
+
   # Budgets and Goals share one nav slot. Preview users get the "Plan" hub
   # entry fronting both (it stays lit while browsing either subpage, since
   # page_active? is a path-prefix match and /budgets · /goals don't share

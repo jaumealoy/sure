@@ -67,12 +67,16 @@ zh-CN:
         budgeted: 预算
     copy_previous_prompt:
       title: 设置您的预算
-      description: 您可以复制 %{source_name} 的预算，或从头开始。
-      copy_button: 复制 %{source_name}
+      description: 您可以复制任意已设置月份的预算，或从头开始。
+      copy_button: 选择要复制的月份
+      source_label: 复制预算来源
+      select_source: 选择月份
+      submit: 复制预算
+      cancel: 取消
       fresh_button: 从头开始
     copy_previous:
       success: 已从 %{source_name} 复制预算
-      no_source: 未找到可复制的上一个预算
+      no_source: 所选预算无法复制
       already_initialized: 此预算已设置过
   budget_categories:
     bills_reserved: "%{amount} 已被账单预留"

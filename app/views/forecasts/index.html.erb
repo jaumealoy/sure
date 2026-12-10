@@ -1,0 +1,121 @@
+<% content_for :title, t("forecasts.index.title") %>
+
+<main class="container mx-auto space-y-6 px-4 py-6">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-primary text-2xl font-semibold"><%= t("forecasts.index.title") %></h1>
+      <p class="text-secondary mt-1"><%= t("forecasts.index.description") %></p>
+    </div>
+    <%= render DS::Link.new(text: t("forecasts.index.new_forecast"), href: new_forecast_path, icon: "plus", variant: :primary) %>
+  </header>
+
+  <%= render DS::Card.new do %>
+    <%= styled_form_with url: forecasts_path, method: :get, class: "space-y-4", data: { controller: "forecast-account-filter" } do |form| %>
+      <%= hidden_field_tag :account_filter_present, "1" %>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <%= form.select :window, Forecast::Window.as_options, { label: t("forecasts.index.window"), selected: @window.key } %>
+        <%= form.select :account_set_id, [[t("forecasts.index.all_accounts"), ""], *@forecast_account_sets.map { |set| [set.name, set.id] }], { label: t("forecasts.index.saved_selection"), selected: @selected_account_set&.id } %>
+        <%= form.date_field :start_date, label: t("forecasts.index.custom_start_date"), value: @window.start_date_value %>
+        <%= form.date_field :end_date, label: t("forecasts.index.custom_end_date"), value: @window.end_date_value %>
+      </div>
+
+      <fieldset class="space-y-2">
+        <legend class="text-primary text-sm font-medium"><%= t("forecasts.index.accounts") %></legend>
+        <div class="flex flex-wrap gap-2">
+          <% @account_shortcuts.each do |shortcut| %>
+            <%= render DS::Button.new(text: shortcut[:label], variant: :outline, size: :sm, type: :button, data: { action: "click->forecast-account-filter#selectShortcut", account_ids: shortcut[:account_ids].join(",") }) %>
+          <% end %>
+        </div>
+        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <% @accounts.each do |account| %>
+            <label class="flex items-center gap-2 text-sm text-primary">
+              <%= check_box_tag "account_ids[]", account.id, @selected_account_ids.include?(account.id), class: "h-4 w-4 rounded border-secondary accent-link focus-ring", data: { action: "change->forecast-account-filter#clearSavedSelection" } %>
+              <span><%= account.name %></span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <%= render DS::Button.new(text: t("forecasts.index.apply"), type: :submit) %>
+        <%= render DS::Link.new(text: t("forecasts.index.reset"), href: forecasts_path, variant: :default, size: :sm) %>
+      </div>
+    <% end %>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-secondary pt-4">
+      <div class="flex items-center gap-2">
+        <%= render DS::Link.new(text: t("forecasts.index.previous_period"), href: forecasts_path(@window.previous_params.merge(account_ids: @selected_account_ids, account_set_id: @selected_account_set&.id, account_filter_present: "1")), variant: :outline, size: :sm) %>
+        <span class="text-secondary text-sm"><%= @window.range_label %></span>
+        <%= render DS::Link.new(text: t("forecasts.index.next_period"), href: forecasts_path(@window.next_params.merge(account_ids: @selected_account_ids, account_set_id: @selected_account_set&.id, account_filter_present: "1")), variant: :outline, size: :sm) %>
+      </div>
+      <%= styled_form_with model: ForecastAccountSet.new, url: forecast_account_sets_path, class: "flex flex-wrap items-center gap-2" do |form| %>
+        <% @selected_account_ids.each do |account_id| %>
+          <%= hidden_field_tag "forecast_account_set[account_ids][]", account_id %>
+        <% end %>
+        <%= form.text_field :name, placeholder: t("forecasts.index.selection_name"), aria: { label: t("forecasts.index.selection_name") } %>
+        <%= render DS::Button.new(text: t("forecasts.index.save_selection"), type: :submit, variant: :outline) %>
+      <% end %>
+      <% if @selected_account_set %>
+        <%= render DS::Button.new(text: t("forecasts.index.delete_selection"), href: forecast_account_set_path(@selected_account_set), method: :delete, variant: :outline_destructive, size: :sm, confirm: t("forecasts.index.delete_selection_confirmation")) %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <section class="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(20rem,1fr)]">
+    <%= render DS::Card.new do %>
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h2 class="text-primary text-lg font-semibold"><%= t("forecasts.index.balance_projection") %></h2>
+        <span class="text-secondary text-sm"><%= t("forecasts.index.projected_from_today") %></span>
+      </div>
+      <div id="forecastChart" class="h-64 w-full privacy-sensitive" data-controller="time-series-chart" data-time-series-chart-data-value="<%= @simulation.chart_series.to_json %>" draggable="false"></div>
+
+      <%= render DS::Table.new(rows: @simulation.rows, label: t("forecasts.index.projection_table"), class: "mt-5") do |table| %>
+        <% table.with_column(t("forecasts.index.date")) { |row| l(row.date, format: :long) } %>
+        <% @simulation.accounts.each do |account| %>
+          <% table.with_column(account.name, numeric: true, class: "privacy-sensitive") { |row| format_money(row.balances.fetch(account)) } %>
+        <% end %>
+        <% table.with_column(t("forecasts.index.total"), numeric: true, class: "privacy-sensitive") { |row| format_money(row.total_balance) } %>
+        <% table.with_column(t("forecasts.index.change"), numeric: true, class: "privacy-sensitive") { |row| row.delta ? format_money(row.delta) : "" } %>
+      <% end %>
+    <% end %>
+
+    <%= render DS::Card.new do %>
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <h2 class="text-primary text-lg font-semibold"><%= t("forecasts.index.scheduled_items") %></h2>
+        <span class="text-secondary text-sm"><%= t("forecasts.index.item_count", count: @forecasts.size) %></span>
+      </div>
+
+      <% if @forecasts.any? %>
+        <div class="divide-y divide-secondary">
+          <% @forecasts.each do |forecast| %>
+            <article class="space-y-2 py-4 first:pt-0 last:pb-0">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-primary font-medium"><%= forecast.name %></h3>
+                  <p class="text-secondary text-sm"><%= forecast.account.name %> · <%= forecast.schedule_label %></p>
+                </div>
+                <% if forecast.projection_ready? %>
+                  <span class="privacy-sensitive text-primary whitespace-nowrap font-medium"><%= format_money(forecast.amount_money) %></span>
+                <% else %>
+                  <span class="text-warning whitespace-nowrap text-sm"><%= t("forecasts.index.amount_required") %></span>
+                <% end %>
+              </div>
+              <p class="text-secondary text-sm"><%= t("forecasts.index.next_occurrence", date: forecast.next_occurrence_date ? l(forecast.next_occurrence_date, format: :long) : t("forecasts.index.none_scheduled")) %></p>
+              <div class="flex flex-wrap gap-2">
+                <%= render DS::Link.new(text: t("forecasts.index.edit"), href: edit_forecast_path(forecast), variant: :ghost, size: :sm) if @writable_account_ids.include?(forecast.account_id) %>
+                <% if @writable_account_ids.include?(forecast.account_id) && forecast.materializable_occurrence_date %>
+                  <%= render DS::Button.new(text: t("forecasts.index.materialize"), href: materialize_forecast_path(forecast), method: :post, variant: :ghost, size: :sm) %>
+                <% end %>
+                <% if @writable_account_ids.include?(forecast.account_id) %>
+                  <%= render DS::Button.new(text: t("forecasts.index.delete"), href: forecast_path(forecast), method: :delete, variant: :outline_destructive, size: :sm, confirm: t("forecasts.index.delete_confirmation")) %>
+                <% end %>
+              </div>
+            </article>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-secondary text-sm"><%= t("forecasts.index.empty") %></p>
+      <% end %>
+    <% end %>
+  </section>
+</main>
