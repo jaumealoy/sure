@@ -259,6 +259,25 @@ class TransactionCategorySelectTest < ApplicationSystemTestCase
     assert_equal fresh_parent, Category.find_by!(name: "Fresh Child").parent
   end
 
+  test "searches categories by the translated name the user sees" do
+    @user.family.update!(locale: "es")
+    @user.update!(locale: "es")
+    category = categories(:food_and_drink)
+    translated = I18n.t("models.category.defaults.food_and_drink", locale: :es)
+    visit new_transaction_url
+    find("[data-controller='category-select'] button").click
+
+    within "[data-controller='category-select']" do
+      find("[data-category-select-target='search']").set(translated.downcase)
+
+      assert_selector "button[data-category-id='#{category.id}']", text: translated
+      assert_no_selector "[data-category-select-target='createForm']"
+
+      find("[data-category-select-target='search']").send_keys(:enter)
+      assert_selector "[data-category-select-target='selectionContainer']", text: translated
+    end
+  end
+
   private
     def active_element_attribute(name)
       page.evaluate_script("document.activeElement.getAttribute('#{name}')")
