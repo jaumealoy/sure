@@ -1,6 +1,7 @@
 class ForecastAccountSetsController < ApplicationController
   include PreviewGateable
 
+  before_action { head :not_found unless Forecast.enabled? }
   before_action :require_preview_features!
 
   def create

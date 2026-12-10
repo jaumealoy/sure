@@ -1,4 +1,10 @@
 class Forecast < ApplicationRecord
+  # The forecast section is hidden unless explicitly switched on. Code, routes
+  # and data stay in place so it can be brought back with FORECASTS_ENABLED=true.
+  def self.enabled?
+    ENV["FORECASTS_ENABLED"] == "true"
+  end
+
   include Monetizable
 
   monetize :amount

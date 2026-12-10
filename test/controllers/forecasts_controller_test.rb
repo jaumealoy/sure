@@ -2,10 +2,26 @@ require "test_helper"
 
 class ForecastsControllerTest < ActionDispatch::IntegrationTest
   setup do
+    @previous_forecasts_enabled = ENV["FORECASTS_ENABLED"]
+    ENV["FORECASTS_ENABLED"] = "true"
     @user = users(:family_admin)
     @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true))
     sign_in_with_preview(@user)
     ensure_tailwind_build
+  end
+
+  teardown do
+    ENV["FORECASTS_ENABLED"] = @previous_forecasts_enabled
+  end
+
+  test "forecast section is hidden unless enabled" do
+    with_env_overrides("FORECASTS_ENABLED" => nil) do
+      get forecasts_url
+      assert_response :not_found
+
+      get root_url
+      assert_select "a[href='#{forecasts_path}']", count: 0
+    end
   end
 
   test "all forecast routes require preview access" do

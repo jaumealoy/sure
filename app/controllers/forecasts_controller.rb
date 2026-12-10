@@ -3,6 +3,7 @@ class ForecastsController < ApplicationController
 
   include PreviewGateable
 
+  before_action { head :not_found unless Forecast.enabled? }
   before_action :require_preview_features!
   before_action :set_accounts
   before_action :set_forecast, only: %i[edit update destroy materialize]
