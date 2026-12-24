@@ -1,0 +1,88 @@
+---
+es:
+  forecasts:
+    index:
+      title: Previsión
+      description: Explora cómo los ingresos y gastos programados pueden cambiar las cuentas manuales seleccionadas.
+      new_forecast: Nueva previsión
+      window: Periodo de previsión
+      saved_selection: Selección de cuentas guardada
+      all_accounts: Todas las cuentas visibles
+      custom_start_date: Fecha inicial personalizada
+      custom_end_date: Fecha final personalizada
+      accounts: Cuentas
+      apply: Aplicar filtros
+      reset: Restablecer
+      selection_name: Nombre de la selección
+      save_selection: Guardar selección
+      delete_selection: Eliminar selección
+      delete_selection_confirmation: ¿Eliminar esta selección de cuentas guardada?
+      balance_projection: Saldos proyectados
+      projected_from_today: Proyección desde hoy
+      previous_period: Anterior
+      next_period: Siguiente
+      projection_table: Saldos proyectados de las cuentas
+      date: Fecha
+      total: Total
+      change: Variación
+      scheduled_items: Elementos programados
+      item_count: "%{count} elementos"
+      next_occurrence: "Siguiente: %{date}"
+      none_scheduled: Ninguno
+      amount_required: Falta el importe
+      edit: Editar
+      materialize: Añadir a transacciones
+      delete: Eliminar
+      delete_confirmation: ¿Eliminar esta previsión?
+      empty: No hay previsiones para las cuentas seleccionadas.
+    new:
+      title: Nueva previsión
+    edit:
+      title: Editar previsión
+    form:
+      name: Nombre
+      account: Cuenta manual
+      kind: Tipo
+      income: Ingreso
+      expense: Gasto
+      amount: Importe
+      currency: Moneda
+      schedule: Frecuencia
+      one_time: Una vez
+      monthly: Mensual
+      occurs_on: Fecha
+      day_of_month: Día del mes
+      spread_across_month: Distribuir el importe mensual entre cada día
+      spread_description: Distribuye esta previsión de forma uniforme entre los días activos de cada mes.
+      starts_on: Empieza el
+      ends_on: Termina el
+      category: Categoría
+      no_category: Sin categoría
+      tags: Etiquetas
+      cancel: Cancelar
+      save: Guardar previsión
+    schedule:
+      one_time: Una vez
+      monthly_spread: Mensual durante todo el mes
+      monthly_day: Mensual el día %{day}
+    windows:
+      week: Semana
+      month: Mes
+      year: Año
+      custom: Personalizado
+    range:
+      custom: "%{start} - %{finish}"
+      week: "%{start} - %{finish}"
+    shortcuts:
+      cash: Efectivo
+      investments: Inversiones
+      properties: Propiedades
+    flash:
+      created: Previsión creada.
+      updated: Previsión actualizada.
+      deleted: Previsión eliminada.
+      not_due: Esta previsión aún no vence.
+      materialized: Previsión añadida a transacciones.
+      account_set_created: Selección de cuentas guardada.
+      account_set_invalid: Selecciona cuentas manuales accesibles y proporciona un nombre único.
+      account_set_deleted: Selección de cuentas eliminada.

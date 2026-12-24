@@ -11,6 +11,7 @@ class Category::MergerTest < ActiveSupport::TestCase
     source = create_category(@family, "Cross Family Merge Source")
     source_child = create_category(@family, "Cross Family Merge Child", parent: source)
     transaction = create_transaction_for(@family, source)
+    forecast = create_forecast_for(@family, source)
     budget = create_budget(@family, 1.month.from_now.to_date.beginning_of_month)
     target_budget_category = create_budget_category(budget, target, 8)
     source_budget_category = create_budget_category(budget, source, 12)
@@ -43,6 +44,7 @@ class Category::MergerTest < ActiveSupport::TestCase
     end
 
     assert_equal target.id, transaction.reload.category_id
+    assert_equal target.id, forecast.reload.category_id
     assert_equal target.id, source_child.reload.parent_id
     assert_equal 20.to_d, target_budget_category.reload.budgeted_spending
     assert_not BudgetCategory.exists?(source_budget_category.id)
@@ -94,8 +96,21 @@ class Category::MergerTest < ActiveSupport::TestCase
       transaction
     end
 
+    def create_forecast_for(family, category)
+      family.forecasts.create!(
+        account: account_for(family),
+        category: category,
+        name: "#{category.name} forecast",
+        amount: 10,
+        currency: family.currency || "USD",
+        kind: "expense",
+        schedule: "monthly",
+        day_of_month: 1
+      )
+    end
+
     def account_for(family)
-      family.accounts.first || family.accounts.create!(
+      family.accounts.manual.first || family.accounts.create!(
         accountable: Depository.create!(subtype: "checking"),
         name: "#{family.name} Checking",
         balance: 0,

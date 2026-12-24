@@ -69,19 +69,20 @@ export default class extends Controller {
     this.hideParentPicker();
 
     const rawQuery = this.searchTarget.value.trim();
-    const query = rawQuery.toLowerCase();
+    const query = this.#normalize(rawQuery);
 
     let exactMatch = false;
     let anyVisible = false;
 
     this.optionTargets.forEach((option) => {
-      const name = option.dataset.categoryName.toLowerCase();
+      const name = this.#normalize(option.dataset.categoryName);
       const matches = name.includes(query);
 
       option.classList.toggle("hidden", !matches);
       if (matches) anyVisible = true;
 
-      if (name === query) exactMatch = true;
+      // The stored name also counts, so a duplicate is never offered.
+      if (this.#isNamed(option, rawQuery)) exactMatch = true;
     });
 
     const canCreate = !this.lockedValue && rawQuery.length > 0 && !exactMatch;
@@ -124,16 +125,14 @@ export default class extends Controller {
     }
 
     // Nothing to create (locked, or the name exists already): pick the match.
-    const query = this.searchTarget.value.trim().toLowerCase();
+    const query = this.searchTarget.value.trim();
     if (!query) return;
 
     const visible = this.optionTargets.filter(
       (option) => !option.classList.contains("hidden"),
     );
     const match =
-      visible.find(
-        (option) => option.dataset.categoryName.toLowerCase() === query,
-      ) ?? visible[0];
+      visible.find((option) => this.#isNamed(option, query)) ?? visible[0];
     if (!match) return;
 
     this.selectOption(match);
@@ -290,6 +289,18 @@ export default class extends Controller {
       this.creating = false;
       this.#setCreating(false);
     }
+  }
+
+  // Case- and accent-insensitive, like the list filter used by other pickers.
+  #normalize(value) {
+    return value.normalize("NFD").replace(/\p{Mark}/gu, "").toLowerCase();
+  }
+
+  #isNamed(option, query) {
+    const { categoryName, categoryStoredName = "" } = option.dataset;
+    return [categoryName, categoryStoredName].some(
+      (name) => name.toLowerCase() === query.toLowerCase(),
+    );
   }
 
   #parentPickerOpen() {

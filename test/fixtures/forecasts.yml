@@ -1,0 +1,23 @@
+monthly_expense:
+  family: dylan_family
+  account: depository
+  category: food_and_drink
+  name: Monthly household expense
+  amount: 1250
+  currency: USD
+  kind: expense
+  schedule: monthly
+  day_of_month: 1
+  starts_on: 2024-01-01
+
+monthly_income:
+  family: dylan_family
+  account: depository
+  category: income
+  name: Monthly household income
+  amount: 3200
+  currency: USD
+  kind: income
+  schedule: monthly
+  day_of_month: 28
+  starts_on: 2024-01-01

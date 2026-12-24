@@ -1,0 +1,7 @@
+<% content_for :title, t("forecasts.new.title") %>
+<main class="mx-auto max-w-2xl space-y-5 px-4 py-6">
+  <h1 class="text-primary text-2xl font-semibold"><%= t("forecasts.new.title") %></h1>
+  <%= render DS::Card.new do %>
+    <%= render "form", forecast: @forecast %>
+  <% end %>
+</main>

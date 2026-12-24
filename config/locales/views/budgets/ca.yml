@@ -85,11 +85,15 @@ ca:
       spent: "%{amount} gastats"
     copy_previous:
       already_initialized: Aquest pressupost ja s'ha configurat
-      no_source: No s'ha trobat cap pressupost anterior per copiar
+      no_source: El pressupost seleccionat no està disponible per copiar
       success: Pressupost copiat de %{source_name}
     copy_previous_prompt:
-      copy_button: Copia de %{source_name}
-      description: Pots copiar el teu pressupost de %{source_name} o començar de zero.
+      copy_button: Tria un mes per copiar
+      description: Copia un pressupost de qualsevol mes configurat o comença de zero.
+      source_label: Copia el pressupost de
+      select_source: Selecciona un mes
+      submit: Copia el pressupost
+      cancel: Cancel·la
       fresh_button: Comença de zero
       title: Configura el teu pressupost
     edit:

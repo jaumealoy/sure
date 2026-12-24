@@ -10,8 +10,8 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <%# Budget Donut %>
       <div class="min-h-[300px] bg-container rounded-xl shadow-border-xs p-8">
-        <% if !@budget.initialized? && @source_budget.present? && @editable %>
-          <%= render "budgets/copy_previous_prompt", budget: @budget, source_budget: @source_budget %>
+        <% if !@budget.initialized? && @copy_source_budgets.present? && @editable %>
+          <%= render "budgets/copy_previous_prompt", budget: @budget, source_budgets: @copy_source_budgets %>
         <% elsif @budget.initialized? && @budget.available_to_allocate.negative? %>
           <%= render "budgets/over_allocation_warning", budget: @budget, editable: @editable %>
         <% else %>

@@ -56,12 +56,16 @@ it:
         budgeted: Pianificato
     copy_previous_prompt:
       title: "Configura il tuo budget"
-      description: "Puoi copiare il budget da %{source_name} o ricominciare da zero."
-      copy_button: "Copia da %{source_name}"
+      description: "Copia un budget da qualsiasi mese configurato oppure ricomincia da zero."
+      copy_button: "Scegli un mese da copiare"
+      source_label: "Copia il budget da"
+      select_source: "Seleziona un mese"
+      submit: "Copia budget"
+      cancel: "Annulla"
       fresh_button: "Ricomincia da zero"
     copy_previous:
       success: "Budget copiato da %{source_name}"
-      no_source: "Nessun budget precedente trovato da copiare"
+      no_source: "Il budget selezionato non è disponibile per la copia"
       already_initialized: "Questo budget è già stato configurato"
   budget_categories:
     allocation_progress:

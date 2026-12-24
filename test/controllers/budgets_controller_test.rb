@@ -1,6 +1,8 @@
 require "test_helper"
 
 class BudgetsControllerTest < ActionDispatch::IntegrationTest
+  include EntriesTestHelper
+
   setup do
     @user = users(:family_admin)
     sign_in @user
@@ -88,6 +90,34 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", budget_budget_category_path(budget, shared_budget_category), count: 0
   end
 
+  # The pill, the bar and the remaining figure all read near_limit?, so a line
+  # filled by bills paid early stays green on every one of them.
+  test "show keeps a line filled by bills out of the near-limit state" do
+    budget_category = gym_line
+
+    get budget_url(Budget.date_to_param(Date.current))
+
+    assert_response :success
+    assert_select "a[href=?]", budget_budget_category_path(budget_category.budget, budget_category) do
+      assert_select "*", text: I18n.t("reports.budget_performance.status.good")
+      assert_select ".bg-warning, .text-yellow-500", count: 0
+    end
+  end
+
+  test "show marks a line near its limit by spending outside bills" do
+    budget_category = gym_line
+    create_transaction(category: budget_category.category, amount: 9, date: Date.current)
+
+    get budget_url(Budget.date_to_param(Date.current))
+
+    assert_response :success
+    assert_select "a[href=?]", budget_budget_category_path(budget_category.budget, budget_category) do
+      assert_select "*", text: I18n.t("reports.budget_performance.status.warning")
+      assert_select ".bg-warning", count: 1
+      assert_select ".text-yellow-500", count: 1
+    end
+  end
+
   test "show displays ring-fenced child carry on the parent card" do
     budget = budgets(:one)
     parent_category = budget.family.categories.create!(name: "Parent rollover card", color: "#4da568")
@@ -169,6 +199,15 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
     assert_select free_row.parent, "dd.text-2xl", count: 1
     assert_select free_row, "dd.text-2xl", count: 1
   end
+
+  private
+    # A 100 line whose 90 bill was paid today: 90% spent, none of it outside bills.
+    def gym_line
+      budget = budgets(:one)
+      category = budget.family.categories.create!(name: "Gym line presentation", color: "#4da568")
+      pay_bill(create_bill(category: category, amount: 90, name: "Gym"), date: Date.current)
+      budget.budget_categories.create!(category: category, budgeted_spending: 100, currency: "USD")
+    end
 end
 
 class BudgetsControllerSharingTest < ActionDispatch::IntegrationTest
@@ -239,5 +278,58 @@ class BudgetsControllerSharingTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to budget_budget_categories_url(Budget.date_to_param(@date), owner: @owner.id)
     assert_equal 1000, Budget.find_by(family: @family, user: @owner).budgeted_spending.to_i
+  end
+
+  test "copy_previous can select any initialized month and respects a custom month start" do
+    @family.update!(month_start_day: 15)
+    category = @family.categories.create!(name: "Copy source category", color: "#6172F3")
+    target_start = @family.custom_month_start_for(2.months.ago.to_date)
+    source_start = @family.custom_month_start_for(Date.current)
+    target = Budget.find_or_bootstrap(@family, start_date: target_start, user: @owner)
+    source = Budget.find_or_bootstrap(@family, start_date: source_start, user: @owner)
+    source.update!(budgeted_spending: 2500, expected_income: 4200)
+    source.budget_categories.find_by!(category: category).update!(budgeted_spending: 325, rollover_enabled: true)
+    sign_in @owner
+
+    get budget_url(target, params: { owner: @owner.id })
+
+    assert_response :success
+    assert_select "[data-select-target='option'][data-value='#{source.to_param}']", text: source.name
+
+    post copy_previous_budget_url(target, params: { owner: @owner.id }),
+         params: { source_month_year: source.to_param }
+
+    assert_redirected_to budget_budget_categories_url(target, owner: @owner.id)
+    assert_equal 2500, target.reload.budgeted_spending
+    assert_equal 4200, target.expected_income
+    copied_category = target.budget_categories.find_by!(category: category)
+    assert_equal 325, copied_category.budgeted_spending
+    assert copied_category.rollover_enabled?
+  end
+
+  test "copy_previous does not select another member's personal budget" do
+    source = Budget.find_or_bootstrap(@family, start_date: 2.months.ago, user: @owner)
+    source.update!(budgeted_spending: 9999, expected_income: 9999)
+    target = Budget.find_or_bootstrap(@family, start_date: @date, user: @viewer)
+    sign_in @viewer
+
+    post copy_previous_budget_url(target), params: { source_month_year: source.to_param }
+
+    assert_redirected_to budget_url(target)
+    assert_equal I18n.t("budgets.copy_previous.no_source"), flash[:alert]
+    assert_nil target.reload.budgeted_spending
+  end
+
+  test "copy_previous without a source month retains the previous-month behavior" do
+    source = Budget.find_or_bootstrap(@family, start_date: 1.month.ago, user: @owner)
+    source.update!(budgeted_spending: 1800, expected_income: 2700)
+    target = Budget.find_or_bootstrap(@family, start_date: @date, user: @owner)
+    sign_in @owner
+
+    post copy_previous_budget_url(target)
+
+    assert_redirected_to budget_budget_categories_url(target)
+    assert_equal 1800, target.reload.budgeted_spending
+    assert_equal 2700, target.expected_income
   end
 end

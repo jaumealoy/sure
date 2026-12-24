@@ -55,8 +55,12 @@ vi:
         budgeted: Ngân sách
     copy_previous_prompt:
       title: "Thiết lập ngân sách"
-      description: "Bạn có thể sao chép ngân sách từ %{source_name} hoặc bắt đầu mới."
-      copy_button: "Sao chép từ %{source_name}"
+      description: "Sao chép ngân sách từ bất kỳ tháng nào đã thiết lập hoặc bắt đầu mới."
+      copy_button: "Chọn tháng để sao chép"
+      source_label: "Sao chép ngân sách từ"
+      select_source: "Chọn một tháng"
+      submit: "Sao chép ngân sách"
+      cancel: "Hủy"
       fresh_button: "Bắt đầu mới"
     copy_previous:
       success: "Đã sao chép ngân sách từ %{source_name}"

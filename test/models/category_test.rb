@@ -6,19 +6,44 @@ class CategoryTest < ActiveSupport::TestCase
   end
 
   test "replacing and destroying" do
-    transactions = categories(:food_and_drink).transactions.to_a
+    category = categories(:food_and_drink)
+    transactions = category.transactions.to_a
+    forecast = families(:dylan_family).forecasts.create!(
+      account: accounts(:depository),
+      category: category,
+      name: "Category replacement forecast",
+      amount: 100,
+      currency: "USD",
+      kind: "expense",
+      schedule: "monthly",
+      day_of_month: 1
+    )
 
-    categories(:food_and_drink).replace_and_destroy!(categories(:income))
+    category.forecasts.load
+    category.replace_and_destroy!(categories(:income))
 
     assert_equal categories(:income), transactions.map { |t| t.reload.category }.uniq.first
+    assert_equal categories(:income), forecast.reload.category
   end
 
   test "replacing with nil should nullify the category" do
-    transactions = categories(:food_and_drink).transactions.to_a
+    category = categories(:food_and_drink)
+    transactions = category.transactions.to_a
+    forecast = families(:dylan_family).forecasts.create!(
+      account: accounts(:depository),
+      category: category,
+      name: "Uncategorized forecast",
+      amount: 100,
+      currency: "USD",
+      kind: "expense",
+      schedule: "monthly",
+      day_of_month: 1
+    )
 
-    categories(:food_and_drink).replace_and_destroy!(nil)
+    category.replace_and_destroy!(nil)
 
     assert_nil transactions.map { |t| t.reload.category }.uniq.first
+    assert_nil forecast.reload.category_id
   end
 
   test "replacing and destroying invalidates entries_cache_version" do

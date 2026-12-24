@@ -1,0 +1,88 @@
+---
+en:
+  forecasts:
+    index:
+      title: Forecast
+      description: Explore how scheduled income and spending could change your selected manual accounts.
+      new_forecast: New forecast
+      window: Projection window
+      saved_selection: Saved account selection
+      all_accounts: All visible accounts
+      custom_start_date: Custom start date
+      custom_end_date: Custom end date
+      accounts: Accounts
+      apply: Apply filters
+      reset: Reset
+      selection_name: Selection name
+      save_selection: Save selection
+      delete_selection: Delete selection
+      delete_selection_confirmation: Delete this saved account selection?
+      balance_projection: Projected balances
+      projected_from_today: Projected from today
+      previous_period: Previous
+      next_period: Next
+      projection_table: Projected account balances
+      date: Date
+      total: Total
+      change: Change
+      scheduled_items: Scheduled items
+      item_count: "%{count} items"
+      next_occurrence: "Next: %{date}"
+      none_scheduled: None
+      amount_required: Amount required
+      edit: Edit
+      materialize: Add to transactions
+      delete: Delete
+      delete_confirmation: Delete this forecast?
+      empty: No forecasts match the selected accounts.
+    new:
+      title: New forecast
+    edit:
+      title: Edit forecast
+    form:
+      name: Name
+      account: Manual account
+      kind: Type
+      income: Income
+      expense: Expense
+      amount: Amount
+      currency: Currency
+      schedule: Schedule
+      one_time: One time
+      monthly: Monthly
+      occurs_on: Occurs on
+      day_of_month: Day of month
+      spread_across_month: Spread monthly amount across each day
+      spread_description: Distribute this forecast evenly across active days in each month.
+      starts_on: Starts on
+      ends_on: Ends on
+      category: Category
+      no_category: No category
+      tags: Tags
+      cancel: Cancel
+      save: Save forecast
+    schedule:
+      one_time: One time
+      monthly_spread: Monthly throughout month
+      monthly_day: Monthly on day %{day}
+    windows:
+      week: Week
+      month: Month
+      year: Year
+      custom: Custom
+    range:
+      custom: "%{start} - %{finish}"
+      week: "%{start} - %{finish}"
+    shortcuts:
+      cash: Cash
+      investments: Investments
+      properties: Properties
+    flash:
+      created: Forecast created.
+      updated: Forecast updated.
+      deleted: Forecast deleted.
+      not_due: This forecast is not due yet.
+      materialized: Forecast added to transactions.
+      account_set_created: Account selection saved.
+      account_set_invalid: Select one or more accessible manual accounts and provide a unique name.
+      account_set_deleted: Account selection deleted.

@@ -56,12 +56,16 @@ zh-TW:
         budgeted: 預算
     copy_previous_prompt:
       title: 設定您的預算
-      description: 您可以從 %{source_name} 複製預算，或是從頭開始。
-      copy_button: 從 %{source_name} 複製
+      description: 您可以複製任何已設定月份的預算，或是從頭開始。
+      copy_button: 選擇要複製的月份
+      source_label: 複製預算來源
+      select_source: 選擇月份
+      submit: 複製預算
+      cancel: 取消
       fresh_button: 從頭開始
     copy_previous:
       success: 已從 %{source_name} 複製預算
-      no_source: 找不到可以複製的先前預算
+      no_source: 選取的預算無法複製
       already_initialized: 這份預算已經設定過了
   budget_categories:
     allocation_progress:

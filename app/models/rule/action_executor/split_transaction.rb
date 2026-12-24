@@ -22,7 +22,7 @@ class Rule::ActionExecutor::SplitTransaction < Rule::ActionExecutor
   end
 
   def category_options
-    family.categories.alphabetically.pluck(:name, :id)
+    family.categories.alphabetically.map { |category| [ category.display_name, category.id ] }
   end
 
   def merchant_options
